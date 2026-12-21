@@ -4,8 +4,8 @@
 // The browser only ever talks to this site's own server, never to a third party.
 // It reads public chain data only. No keys, no addresses, no user data.
 
-const UPSTREAM = "https://api.mainnet.cipherscan.app/api/block/2500000";
-const SOURCE = "api.mainnet.cipherscan.app";
+const UPSTREAM = "https://api.zecblock.com/v1/blocks/2500000";
+const SOURCE = "api.zecblock.com";
 const SECONDS_PER_BLOCK = 75; // Zcash target block time since Blossom
 
 export default async function handler(req, res) {
@@ -29,7 +29,8 @@ export default async function handler(req, res) {
 
     // For a fixed old block the explorer reports how many blocks have been built on top of it,
     // so the chain tip is that block's height plus its confirmations, minus one.
-    const block = await upstream.json();
+    // The API wraps the block as { data, meta }.
+    const block = (await upstream.json())?.data ?? {};
     const height = Number(block.height);
     const confirmations = Number(block.confirmations);
     const blockTime = Number(block.timestamp);

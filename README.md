@@ -93,8 +93,8 @@ so a holder can claim again tomorrow, and claims on different days cannot be lin
 
 How the height is read:
 
-- The server function asks the public CipherScan explorer API
-  (`api.mainnet.cipherscan.app`) about one fixed old block. The explorer reports how many blocks
+- The server function asks the public ZecBlock (formerly CipherScan) explorer API
+  (`api.zecblock.com/v1`) about one fixed old block. The explorer reports how many blocks
   have been built on top of it, so the tip is that block's height plus its confirmations, minus one.
 - The function refuses an answer that does not match the time that has passed (within 10%).
 - Only public chain data is requested. No keys, no addresses, no user data.
