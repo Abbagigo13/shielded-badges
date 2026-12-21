@@ -23,7 +23,7 @@ function fakeRes() {
   return res;
 }
 
-// What the explorer returned for block 2,500,000 (trimmed to the fields we use).
+// The block the explorer returns as `data` for 2,500,000 (trimmed to the fields we use).
 function upstreamBlock(confirmations, nowSeconds = Date.now() / 1000) {
   const blockTime = Math.floor(nowSeconds - confirmations * 75);
   return {
@@ -42,13 +42,13 @@ function mockFetch(impl) {
 }
 
 test("returns the tip as height + confirmations - 1", async () => {
-  const restore = mockFetch(async () => ({ ok: true, status: 200, json: async () => upstreamBlock(1_020_108) }));
+  const restore = mockFetch(async () => ({ ok: true, status: 200, json: async () => ({ data: upstreamBlock(1_020_108) }) }));
   try {
     const res = fakeRes();
     await handler({ method: "GET" }, res);
     assert.equal(res.code, 200);
     assert.equal(res.body.tip, 2_500_000 + 1_020_108 - 1);
-    assert.equal(res.body.source, "api.mainnet.cipherscan.app");
+    assert.equal(res.body.source, "api.zecblock.com");
     assert.match(res.headers["Cache-Control"], /s-maxage=60/);
   } finally {
     restore();
@@ -60,7 +60,7 @@ test("refuses an answer that fails the time sanity check", async () => {
   const restore = mockFetch(async () => ({
     ok: true,
     status: 200,
-    json: async () => ({ height: "2500000", confirmations: 1_020_108, timestamp: String(Math.floor(Date.now() / 1000) - 86400) }),
+    json: async () => ({ data: { height: "2500000", confirmations: 1_020_108, timestamp: String(Math.floor(Date.now() / 1000) - 86400) } }),
   }));
   try {
     const res = fakeRes();
@@ -74,7 +74,7 @@ test("refuses an answer that fails the time sanity check", async () => {
 
 test("refuses malformed answers", async () => {
   for (const bad of [{}, { height: "x", confirmations: 5, timestamp: "1" }, { height: "2500000", confirmations: 0, timestamp: "1" }, { height: "2500000", confirmations: 5 }]) {
-    const restore = mockFetch(async () => ({ ok: true, status: 200, json: async () => bad }));
+    const restore = mockFetch(async () => ({ ok: true, status: 200, json: async () => ({ data: bad }) }));
     try {
       const res = fakeRes();
       await handler({ method: "GET" }, res);
